@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title data-i18n="t000">DL4SDW / HI3/DL4SDW – Amateurfunk-Software</title>
+<style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273549;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --border: #334155;
+            --badge-bg: rgba(56, 189, 248, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Kopfbereich */
+        header {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 1.5rem 2.5rem;
+            text-align: center;
+        }
+
+        .callsigns {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .callsign-badge {
+            background-color: var(--badge-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.3rem 0.85rem;
+            border-radius: 999px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .callsign-badge.future {
+            border-style: dashed;
+            opacity: 0.85;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.05rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        h2.section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            color: #ffffff;
+        }
+
+        /* Obere Programm-&uuml;bersichtsliste */
+        .overview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 4rem;
+        }
+
+        .overview-item {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .overview-item:hover {
+            background-color: var(--bg-card-hover);
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .overview-thumb {
+            width: 120px;
+            height: 75px;
+            object-fit: contain;
+            border-radius: 6px;
+            background-color: #090d16;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .overview-info {
+            flex-grow: 1;
+        }
+
+        .overview-info h3 {
+            font-size: 1.15rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .overview-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .overview-arrow {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding-right: 0.5rem;
+        }
+
+        /* Detail-Sektionen der Programme */
+        .program-detail {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            scroll-margin-top: 1.5rem;
+        }
+
+        .program-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .program-header h3 {
+            font-size: 1.6rem;
+            color: #ffffff;
+        }
+
+        .program-tag {
+            background-color: #0f172a;
+            color: var(--text-muted);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border);
+        }
+
+        .program-description {
+            margin-bottom: 1.5rem;
+            color: #e2e8f0;
+        }
+
+        .program-description p {
+            margin-bottom: 0.85rem;
+        }
+
+        .program-description ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .program-description li {
+            margin-bottom: 0.35rem;
+        }
+
+        /* Screenshot-Galerie im Detailbereich */
+        .screenshot-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .screenshot-card {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .screenshot-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: zoom-in;
+            transition: opacity 0.2s;
+        }
+
+        .screenshot-card img:hover {
+            opacity: 0.9;
+        }
+
+        .screenshot-caption {
+            padding: 0.6rem 0.85rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        /* Download-Buttons */
+        .download-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-card-hover);
+            border-color: var(--text-muted);
+        }
+
+        .back-to-top {
+            margin-left: auto;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .back-to-top:hover {
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Lightbox f&uuml;r vergr&ouml;&szlig;erte Screenshots */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.88);
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .lightbox img {
+            max-width: 95%;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Mobile Anpassung */
+        @media (max-width: 640px) {
+            .overview-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .overview-thumb {
+                width: 100%;
+                height: 150px;
+            }
+            .overview-arrow {
+                display: none;
+            }
+            .back-to-top {
+                margin-left: 0;
+                width: 100%;
+                margin-top: 0.5rem;
+            }
+        }
+    
+        header { position: relative; }
+        .language-switcher {
+            position: absolute; top: 1rem; right: 1.5rem;
+            display: flex; align-items: center; gap: .55rem;
+            color: var(--text-muted); font-size: .85rem;
+        }
+        .language-switcher select {
+            background: #0f172a; color: var(--text-main);
+            border: 1px solid var(--border); border-radius: 7px;
+            padding: .45rem .65rem; font: inherit; cursor: pointer;
+        }
+        .language-switcher select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+        @media (max-width: 640px) {
+            .language-switcher { position: static; justify-content: center; margin-bottom: 1.5rem; }
+            header { padding-top: 1.5rem; }
+        }
+
+        /* Pr&auml;ambel / Haftungshinweis – hervorgehoben */
+        .preamble {
+            background-color: #162032;
+            border: 1px solid #3b4f6b;
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.75rem 1.75rem 1.5rem;
+            margin-bottom: 2.75rem;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.08);
+        }
+
+        .preamble h2 {
+            font-size: 1.25rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #3b4f6b;
+            letter-spacing: 0.02em;
+        }
+
+        .preamble-content p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            margin-bottom: 0.9rem;
+            line-height: 1.65;
+        }
+
+        .preamble-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .preamble-content strong {
+            color: #e2e8f0;
+        }
+</style>
+</head>
+<body id="top">
+<header><div class="language-switcher"><label for="language-select">Language / Sprache / Idioma</label><select aria-label="Select page language" id="language-select"><option value="en">English</option><option selected="selected" value="de">Deutsch</option><option value="es">Español</option></select></div>
+<div class="callsigns">
+<span class="callsign-badge">DL4SDW</span>
+<span class="callsign-badge">HI3/DL4SDW</span>
+</div>
+<h1 data-i18n="t001">Amateurfunk-Software &amp; Eigenentwicklungen</h1>
+<p data-i18n="t002">Tools, Steuerungsprogramme und DSP-Anwendungen f&uuml;r den Funkbetrieb. Alle Programme au&szlig;er Arduino Rotor sind in C# geschrieben; Arduino Rotor ist in C/C++ f&uuml;r Arduino entwickelt. Alle Programme sind Open Source. Quellcode direkt &uuml;ber GitHub.</p>
+</header>
+<main class="container">
+<!-- Pr&auml;ambel / Haftungshinweis -->
+<section class="preamble" aria-labelledby="preamble-title">
+<h2 id="preamble-title" data-i18n="t_preamble_title">Pr&auml;ambel / Haftungshinweis</h2>
+<div class="preamble-content">
+<p data-i18n="t_preamble_1">Die auf dieser Webseite ver&ouml;ffentlichten Programme, Arduino-Sketches, Dokumentationen und sonstigen Inhalte dienen ausschlie&szlig;lich experimentellen und technischen Zwecken im Rahmen des Amateurfunks.</p>
+<p data-i18n="t_preamble_2">Der Amateurfunk ist gem&auml;&szlig; seiner Definition ein experimenteller Funkdienst. In diesem Sinne befinden sich auch die hier bereitgestellten Softwareprojekte grunds&auml;tzlich im Entwicklungs- und Experimentierstatus. Die Software wird ohne Gew&auml;hrleistung und ohne Zusicherung bestimmter Eigenschaften bereitgestellt. Es wird insbesondere keine Garantie f&uuml;r die Fehlerfreiheit, Zuverl&auml;ssigkeit, Eignung f&uuml;r einen bestimmten Zweck oder den ordnungsgem&auml;&szlig;en Betrieb &uuml;bernommen.</p>
+<p data-i18n="t_preamble_3">Die Nutzung erfolgt ausschlie&szlig;lich auf eigene Verantwortung. Der Autor haftet nicht f&uuml;r direkte oder indirekte Sch&auml;den, Datenverluste, Fehlfunktionen oder sonstige Folgen, die durch die Verwendung, Modifikation oder Weitergabe der bereitgestellten Software entstehen.</p>
+<p data-i18n="t_preamble_4">Soweit in den Projekten externe Bibliotheken, Frameworks oder sonstige Softwarekomponenten verwendet werden, werden deren Lizenzen und Urheberrechtsvermerke im jeweiligen Quellcode-Repository dokumentiert. Die Anforderungen und Bedingungen der jeweiligen Lizenzen werden nach bestem Wissen und Gewissen beachtet und eingehalten. Sollten dennoch Unstimmigkeiten festgestellt werden, wird um entsprechende Mitteilung gebeten.</p>
+<p data-i18n="t_preamble_5">Die Software wird ausschlie&szlig;lich in Form von Quellcode zur Verf&uuml;gung gestellt. Vorgefertigte Bin&auml;rdateien oder Installationspakete werden in der Regel nicht bereitgestellt. Die Anwender sind selbst daf&uuml;r verantwortlich, den Quellcode zu kompilieren und die erforderlichen Entwicklungswerkzeuge zu installieren.</p>
+<p data-i18n="t_preamble_6">F&uuml;r die Arduino-Projekte wird die Arduino IDE ben&ouml;tigt, um die bereitgestellten Sketches zu kompilieren und auf die jeweiligen Arduino-Plattformen zu &uuml;bertragen.</p>
+<p data-i18n="t_preamble_7">F&uuml;r die in C# entwickelten Projekte kann die kostenfrei verf&uuml;gbare Microsoft Visual Studio Community Edition verwendet werden. Die jeweils erforderliche .NET-Version ist der zugeh&ouml;rigen README-Datei des jeweiligen Projekts zu entnehmen. Abh&auml;ngig vom Projekt werden derzeit insbesondere .NET Framework 4.8.1 oder .NET 8.0 ben&ouml;tigt.</p>
+<p data-i18n="t_preamble_8">Durch die Nutzung der auf dieser Webseite oder in den verlinkten Repositories bereitgestellten Inhalte erkennt der Nutzer diese Bedingungen an.</p>
+</div>
+</section>
+<!-- OBEN: Kompakte &uuml;bersicht mit kleinen Vorschaubildern -->
+<h2 class="section-title" data-i18n="t003">Software-&uuml;bersicht</h2>
+<div class="overview-list">
+<a class="overview-item" href="#arduino-rotor">
+<img alt="Arduino Rotor Vorschau" class="overview-thumb" src="images/arduino-rotor-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t005">1. Arduino Rotor</h3>
+<p data-i18n="t013">Arduino-Sketch f&uuml;r ein Steuerger&auml;t f&uuml;r billige TV-Rotoren inklusive Steuerung &uuml;ber eine serielle COM-Schnittstelle.</p>
+</div>
+<span class="overview-arrow" data-i18n="t021">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#dxrotator">
+<img alt="DxRotator Vorschau" class="overview-thumb" src="images/dxrotator-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t006">2. DxRotator</h3>
+<p data-i18n="t014">Komfortables Steuerprogramm f&uuml;r Antennenrotoren mit direkter DXLab- und N1MM-Anbindung.</p>
+</div>
+<span class="overview-arrow" data-i18n="t022">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#dx-sat-tracker">
+<img alt="Dx Sat Tracker Vorschau" class="overview-thumb" src="images/dx-sat-tracker-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t007">3. Dx Sat Tracker</h3>
+<p data-i18n="t015">Satelliten-Tracker mit automatischer Rotorsteuerung sowie CAT- und Doppler-Steuerung von SDRs und Transceivern.</p>
+</div>
+<span class="overview-arrow" data-i18n="t023">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#shortwave-dsp">
+<img alt="Shortwave DSP Vorschau" class="overview-thumb" src="images/shortwave-dsp-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t008">4. Shortwave DSP</h3>
+<p data-i18n="t016">Leistungsf&auml;higer SSB-Audiofilter mit KI-gest&uuml;tzter Rauschunterdr&uuml;ckung und weiteren Signalwerkzeugen.</p>
+</div>
+<span class="overview-arrow" data-i18n="t024">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#dx-voiceprozessor">
+<img alt="DX VoiceProzessor Vorschau" class="overview-thumb" src="images/dx-voiceprozessor-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t009">5. DX VoiceProzessor</h3>
+<p data-i18n="t017">Echtzeit-Audiobearbeitung zur deutlichen Verbesserung der Modulations- und Sprachqualit&auml;t bei Nutzung g&uuml;nstiger Headsets.</p>
+</div>
+<span class="overview-arrow" data-i18n="t025">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#morseftdx">
+<img alt="MorseFTDX Vorschau" class="overview-thumb" src="images/morseftdx-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t010">6. MorseFTDX</h3>
+<p data-i18n="t018">Zuverl&auml;ssige CW- / Morsedecodierung mithilfe eines modernen Machine-Learning-Dekoders.</p>
+</div>
+<span class="overview-arrow" data-i18n="t026">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#dxpacketterminal">
+<img alt="DXPacketTerminal Vorschau" class="overview-thumb" src="images/dxpacketterminal-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t011">7. DXPacketTerminal</h3>
+<p data-i18n="t019">Monitorprogramm f&uuml;r Packet Radio, APRS und VARA-Signale mit Dekodierung und Kartenanzeige.</p>
+</div>
+<span class="overview-arrow" data-i18n="t027">-&gt; Details</span>
+</a>
+<a class="overview-item" href="#steadywave">
+<img alt="SteadyWave Vorschau" class="overview-thumb" src="images/steadywave-thumb.png"/>
+<div class="overview-info">
+<h3 data-i18n="t012">8. SteadyWave</h3>
+<p data-i18n="t020">Digitales Sprach- und Datenmodem f&uuml;r Kurzwelle (bis 4000 Bd im SSB-Kanal) und FM (bis 15000 Bd).</p>
+</div>
+<span class="overview-arrow" data-i18n="t028">-&gt; Details</span>
+</a>
+</div>
+<!-- UNTEN: Ausf&uuml;hrliche Programmbeschreibungen & Downloads -->
+<h2 class="section-title" data-i18n="t004">Programmbeschreibungen &amp; Quellcode</h2>
+<!-- 1. Arduino Rotor -->
+<section class="program-detail" id="arduino-rotor">
+<div class="program-header">
+<h3>1. Arduino Rotor</h3>
+<span class="program-tag" data-i18n="t029">Plattform: Arduino / Mikrocontroller</span>
+</div>
+<div class="program-description">
+<p data-i18n="t037">Dieser Sketch verwandelt einen g&uuml;nstigen Arduino in ein zuverl&auml;ssiges Rotor-Interface. Damit lassen sich einfache TV-/Radio-Rotoren ohne teure Original-Steuerger&auml;te direkt oder vom PC aus &uuml;ber einen USB-/Com-Port ansteuern.</p>
+<ul>
+<li data-i18n="t045">GS-232 Protokoll zur nahtlosen Einbindung in bestehende Funksoftware.</li>
+<li data-i18n="t046">Elektronische Nachbildung der mechanischen Positionsr&uuml;ckmeldung und Kalibrierung</li>
+<li data-i18n="t047">Richtungswahl &uuml;ber Tasten, Drehgeber oder &uuml;ber den Com-Port</li>
+<li data-i18n="t048">2-Zeiliges LC-Display</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="Arduino Rotor Schaltplan und Aufbau" data-i18n="t114" onclick="openLightbox(this.src)" src="images/arduino-rotor-1.png"/>
+<div class="screenshot-caption" data-i18n="t076">Anschlussschema und serielle Konsole (Klicken zum Vergr&ouml;&szlig;ern)</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t096" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t104" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 2. DxRotator -->
+<section class="program-detail" id="dxrotator">
+<div class="program-header">
+<h3>2. DxRotator</h3>
+<span class="program-tag" data-i18n="t030">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t038"><strong>DxRotator</strong> ist eine &uuml;bersichtliche Windows-Steuerungssoftware f&uuml;r Antennenrotoren, f&uuml;r Contest- und DX-Betrieb.</p>
+<ul>
+<li data-i18n="t049">Direkte Schnittstelle zu <strong>DXLab</strong> und <strong>N1MM Logger+</strong>.</li>
+<li data-i18n="t050">Azimut-Karte mit direkter Maussteuerung (Klick auf Zielrichtung dreht die Antenne).</li>
+<li data-i18n="t051">Unterst&uuml;tzung f&uuml;r Short-Path und Long-Path sowie frei definierbare Parkpositionen.</li>
+<li data-i18n="t052">DX-Cluster-Anbindung, CAT-Steuerung, Morsekeyer und Voicekeyer</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="DxRotator Hauptfenster" data-i18n="t115" onclick="openLightbox(this.src)" src="images/dxrotator-1.png"/>
+<div class="screenshot-caption" data-i18n="t077">Hauptfenster mit Azimut-Anzeige</div>
+</div>
+<div class="screenshot-card">
+<img alt="DxRotator Einstellungen" data-i18n="t116" onclick="openLightbox(this.src)" src="images/dxrotator-2.png"/>
+<div class="screenshot-caption" data-i18n="t078">Konfiguration der COM-Schnittstelle &amp; Logger-Anbindung</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t097" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t105" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 3. Dx Sat Tracker -->
+<section class="program-detail" id="dx-sat-tracker">
+<div class="program-header">
+<h3>3. Dx Sat Tracker</h3>
+<span class="program-tag" data-i18n="t031">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t039">Ein komplettes Tracking-System f&uuml;r den Amateurfunkbetrieb &uuml;ber Satelliten. <strong>Dx Sat Tracker</strong> berechnet &uuml;berfl&uuml;ge in Echtzeit und &uuml;bernimmt gleichzeitig die Steuerung der gesamten Stationshardware.</p>
+<ul>
+<li data-i18n="t053">Automatische Azimut- und Elevations-Nachf&uuml;hrung f&uuml;r Rotor-Controller.</li>
+<li data-i18n="t054">CAT-Steuerung f&uuml;r Transceiver und SDR-Programme inklusive kontinuierlicher Doppler-Korrektur f&uuml;r Uplink und Downlink.</li>
+<li data-i18n="t055">Automatischer TLE-Keplerdaten-Download und grafische Darstellung der Satellitenbahn.</li>
+<li data-i18n="t056">Liste der n&auml;chsten &Uuml;berfl&uuml;ge, ausf&uuml;hrliche Information zum aktuellen Satelliten</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="Dx Sat Tracker Weltkarte" data-i18n="t117" onclick="openLightbox(this.src)" src="images/dx-sat-tracker-1.png"/>
+<div class="screenshot-caption" data-i18n="t079">Echtzeit-Tracking und Footprint-Anzeige</div>
+</div>
+<div class="screenshot-card">
+<img alt="Dx Sat Tracker CAT Steuerung" data-i18n="t118" onclick="openLightbox(this.src)" src="images/dx-sat-tracker-2.png"/>
+<div class="screenshot-caption" data-i18n="t080">CAT-Frequenzsteuerung und Doppler-Ausgleich</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t098" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t106" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 4. Shortwave DSP -->
+<section class="program-detail" id="shortwave-dsp">
+<div class="program-header">
+<h3>4. Shortwave DSP</h3>
+<span class="program-tag" data-i18n="t032">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t040"><strong>Shortwave DSP</strong> bereitet das Empfangssignal deines Transceivers oder SDRs am PC auf und holt selbst schwache SSB-Stationen aus hohem Grundrauschen und QRM hervor.</p>
+<ul>
+<li data-i18n="t057">KI-basierte Rauschunterdr&uuml;ckung (Noise Reduction).</li>
+<li data-i18n="t058">Verbessert signifikant die Verst&auml;ndlichkeit f&uuml;r schwache oder verrauschte SSB-Signale.</li>
+<li data-i18n="t059">Vier Filtermodi zur Anpassung an bestimmte Ausbreitungssituationen. Bei ausreichend SNR kann eine komplett rauschfreier Empfang eingestellt werden</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="Shortwave DSP Spektrum" data-i18n="t119" onclick="openLightbox(this.src)" src="images/shortwave-dsp-1.png"/>
+<div class="screenshot-caption" data-i18n="t081">NF-Spektrum, Filterflanken und KI-Denoiser</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t099" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t107" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 5. DX VoiceProzessor -->
+<section class="program-detail" id="dx-voiceprozessor">
+<div class="program-header">
+<h3>5. DX VoiceProzessor</h3>
+<span class="program-tag" data-i18n="t033">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t041">Teure Studiomikrofone sind f&uuml;r eine durchsetzungsf&auml;hige Modulation nicht zwingend n&ouml;tig. Der <strong>DX VoiceProzessor</strong> formt das Audiosignal preiswerter PC-Headsets in Echtzeit so auf, dass es optimal f&uuml;r SSB-Durchg&auml;nge und Pile-Ups geeignet ist.</p>
+<ul>
+<li data-i18n="t060">Mehrband-Equalizer zur Anhebung der Sprachverst&auml;ndlichkeit. Presets f&uuml;r die Nachbildung von Frequenzg&auml;ngen bekannter Studiomikrofone</li>
+<li data-i18n="t061">Kompressor, Limiter und Noise-Gate gegen L&uuml;fter- und Hintergrundger&auml;usche im Shack.</li>
+<li data-i18n="t062">Ausgabe direkt &uuml;ber die Soundkarte des Transceivers falls vorhanden.</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="DX VoiceProzessor Oberfl&auml;che" data-i18n="t120" onclick="openLightbox(this.src)" src="images/dx-voiceprozessor-1.png"/>
+<div class="screenshot-caption" data-i18n="t082">Equalizer, Kompressor und Pegelanzeige</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t100" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t108" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 6. MorseFTDX -->
+<section class="program-detail" id="morseftdx">
+<div class="program-header">
+<h3>6. MorseFTDX</h3>
+<span class="program-tag" data-i18n="t034">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t042"><strong>MorseFTDX</strong> nutzt ein trainiertes Machine-Learning-Modell, um Morsezeichen (CW) selbst unter schwierigen Bandbedingungen zuverl&auml;ssig mitzulesen.</p>
+<ul>
+<li data-i18n="t063">Zus&auml;tzlich zum ML-Modus gibt es eine klassische Viterbi-Dekodierung und eine experimentelle visuelle Dekodierung</li>
+<li data-i18n="t064">Tolerant gegen&uuml;ber unsauber gegebener Handtaste, QSB (Fading) und Nachbarkanalst&ouml;rungen.</li>
+<li data-i18n="t065">Automatische Anpassung an unterschiedliche Gebegeschwindigkeiten (WpM).</li>
+<li data-i18n="t066">Optimiert f&uuml;r die direkte Zusammenarbeit mit Standard-Soundkarten.</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="MorseFTDX Dekoder" data-i18n="t121" onclick="openLightbox(this.src)" src="images/morseftdx-1.png"/>
+<div class="screenshot-caption" data-i18n="t083">CW-Wasserfall und Textausgabe des ML-Dekoders</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t101" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t109" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 7. DXPacketTerminal -->
+<section class="program-detail" id="dxpacketterminal">
+<div class="program-header">
+<h3>7. DXPacketTerminal</h3>
+<span class="program-tag" data-i18n="t035">Plattform: Windows</span>
+</div>
+<div class="program-description">
+<p data-i18n="t043"><strong>DXPacketTerminal</strong> ist ein vielseitiges Monitor- und Dekodierprogramm f&uuml;r den digitalen Funkbetrieb auf Kurzwelle und UKW.</p>
+<ul>
+<li data-i18n="t067">Unterst&uuml;tzt die Dekodierung von klassischem Packet Radio (AX.25) und APRS-Baken mit der eingebauten Soundkarte</li>
+<li data-i18n="t068">Andere Betriebsarten k&ouml;nnen &uuml;ber die eingebaute AGWPE-Schnittstelle (Soundmodem, Vara-Originalmodem usw.) bedient werden</li>
+<li data-i18n="t069">Echtzeit-Anzeige der empfangenen Frames und Nutzdaten in einer &uuml;bersichtlichen Monitor-Ansicht.</li>
+<li data-i18n="t070">Auswertung von Positionsdaten mit direkter Darstellung der empfangenen Stationen auf einer Karte (Google Earth oder CesiumJS).</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="DXPacketTerminal Monitor" data-i18n="t122" onclick="openLightbox(this.src)" src="images/dxpacketterminal-1.png"/>
+<div class="screenshot-caption" data-i18n="t084">Frame-Monitor und Dekodierung von Packet, APRS und VARA-Baken/-CQ</div>
+</div>
+<div class="screenshot-card">
+<img alt="DXPacketTerminal Kartenansicht" data-i18n="t123" onclick="openLightbox(this.src)" src="images/dxpacketterminal-2.png"/>
+<div class="screenshot-caption" data-i18n="t085">Kartenansicht der empfangenen APRS- und VARA-Stationen mit CesiumJS</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t102" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t110" href="#top">↑ Nach oben</a>
+</div>
+</section>
+<!-- 8. SteadyWave -->
+<section class="program-detail" id="steadywave">
+<div class="program-header">
+<h3>8. SteadyWave</h3>
+<span class="program-tag" data-i18n="t036">Plattform: Windows/Linux</span>
+</div>
+<div class="program-description">
+<p data-i18n="t044"><strong>SteadyWave - DIGITAL AMATEUR RADIO TRANSMISSION SYSTEM</strong> ist ein leistungsf&auml;higes digitales Sprach- und Datenmodem f&uuml;r den Amateurfunk, entwickelt f&uuml;r hohe &Uuml;bertragungsraten bei gleichzeitig hoher Robustheit.</p>
+<ul>
+<li data-i18n="t071">OFDM-&Uuml;bertragung mit bis zu 32 Tr&auml;gern auf HF und 90 Tr&auml;gern auf FM mit moderner Fehlerkorrektur (Pilot-Tr&auml;ger, ReedSolomon, LDPC und Standard FEC)</li>   
+<li data-i18n="t072">Erreicht Datenraten bis zu <strong>4000 Baud</strong> in einem regul&auml;ren SSB-Kanal auf Kurzwelle.</li>
+<li data-i18n="t073">Unterst&uuml;tzt Hochgeschwindigkeits-&Uuml;bertragungen bis zu <strong>15000 Baud</strong> in einem 12.5 kHz FM-Kanal.</li>
+<li data-i18n="t074">Robuste &Uuml;ertragung von digitaler Sprache (Codec2) und Datenpaketen.</li>
+<li data-i18n="t075">Sprach&uuml;bertragung in den Codec2 Modi 700C, 1600 und 3200 (beinahe Telefonqualit&auml;t)</li>
+<li data-i18n="t127">Adaptiver Voice-Modus, der die Geschwindigkeit und Qualit&auml;t automatisch an die aktuellen Bedingungen anpasst</li>
+<li data-i18n="t128">Avalonia und PortAudio Nutzung f&uuml;r einfache Portierung nach Linux</li>
+</ul>
+</div>
+<div class="screenshot-gallery">
+<div class="screenshot-card">
+<img alt="SteadyWave Modem Hauptansicht" data-i18n="t124" onclick="openLightbox(this.src)" src="images/steadywave-1.png"/>
+<div class="screenshot-caption" data-i18n="t086">Konstellationsdiagramm, Spektrum und Statusanzeige</div>
+</div>
+<div class="screenshot-card">
+<img alt="SteadyWave Sprach- und Datenmodus" data-i18n="t125" onclick="openLightbox(this.src)" src="images/steadywave-2.png"/>
+<div class="screenshot-caption" data-i18n="t087">Konfiguration der Bandbreite, Modi und PTT-Steuerung</div>
+</div>
+</div>
+<div class="download-actions">
+<a class="btn btn-primary" data-i18n="t103" href="https://github.com" rel="noopener" target="_blank">Quellcode auf GitHub</a>
+<a class="back-to-top" data-i18n="t111" href="#top">↑ Nach oben</a>
+</div>
+</section>
+</main>
+<footer>
+<p data-i18n="t112">vy 73 de <strong>DL4SDW</strong> / <strong>HI3/DL4SDW</strong> </p>
+<p data-i18n="t113">Alle Programme stehen auf GitHub bereit.</p>
+</footer>
+<!-- Lightbox Overlay f&uuml;r vergr&ouml;&szlig;erte Screenshots -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+<img alt="Vergr&ouml;&szlig;erte Ansicht" data-i18n="t126" id="lightbox-img" src=""/>
+</div>
+<script>
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+    </script>
+<script>
+        const translations = {"en":{"t000":"DL4SDW / HI3/DL4SDW – Amateur Radio Software","t001":"Amateur Radio Software & Personal Projects","t002":"Tools, control programs and DSP applications for amateur radio. All programs except Arduino Rotor are written in C#; Arduino Rotor is written in C/C++ for Arduino. All programs are open source. Source code is available directly on GitHub.","t003":"Software Overview","t004":"Program Descriptions & Source Code","t005":"1. Arduino Rotor","t006":"2. DxRotator","t007":"3. Dx Sat Tracker","t008":"4. Shortwave DSP","t009":"5. DX VoiceProcessor","t010":"6. MorseFTDX","t011":"7. DXPacketTerminal","t012":"8. SteadyWave","t013":"Arduino sketch for controlling inexpensive TV rotors, including control via a serial COM interface.","t014":"Convenient antenna rotor control software with direct DXLab and N1MM integration.","t015":"Satellite tracker with automatic rotor, CAT and Doppler control for SDRs and transceivers.","t016":"Powerful SSB audio filter with AI-assisted noise reduction and additional signal tools.","t017":"Real-time audio processing to significantly improve modulation and speech quality when using inexpensive headsets.","t018":"Reliable CW decoding using a modern machine-learning decoder.","t019":"Monitor software for Packet Radio, APRS and VARA signals with decoding and map display.","t020":"Digital voice and data modem for HF (up to 4000 baud in an SSB channel) and FM (up to 15000 baud).","t021":"-> Details","t022":"-> Details","t023":"-> Details","t024":"-> Details","t025":"-> Details","t026":"-> Details","t027":"-> Details","t028":"-> Details","t029":"Platform: Arduino / microcontroller","t030":"Platform: Windows","t031":"Platform: Windows","t032":"Platform: Windows","t033":"Platform: Windows","t034":"Platform: Windows","t035":"Platform: Windows","t036":"Platform: Windows / Linux","t037":"This sketch turns an inexpensive Arduino into a reliable rotor interface. It allows simple TV/radio rotors to be controlled directly or from a PC via a USB/COM port, without expensive original control units.","t038":"<strong>DxRotator</strong> is a clear Windows control application for antenna rotators, for contest and DX operation.","t039":"A complete tracking system for amateur-radio satellite operation. <strong>Dx Sat Tracker</strong> calculates passes in real time and also controls the station hardware.","t040":"<strong>Shortwave DSP</strong> processes the received signal from your transceiver or SDR on your PC, helping bring even weak SSB stations out of high background noise and QRM.","t041":"Expensive studio microphones are not essential for punchy transmit audio. The <strong>DX VoiceProcessor</strong> shapes audio from inexpensive PC headsets in real time for SSB contacts and pile-ups.","t042":"<strong>MorseFTDX</strong> uses a trained machine-learning model to decode Morse code (CW) reliably, even under difficult band conditions.","t043":"<strong>DXPacketTerminal</strong> is a versatile monitoring and decoding application for digital radio operation on HF and VHF.","t044":"<strong>SteadyWave – DIGITAL AMATEUR RADIO TRANSMISSION SYSTEM</strong> is a powerful digital voice and data modem for amateur radio, designed for high data rates combined with robust transmission.","t045":"GS-232 protocol for seamless integration with existing radio software.","t046":"Electronic emulation of mechanical position feedback and calibration.","t047":"Direction selection via buttons, rotary encoder or COM port.","t048":"2-line LCD display.","t049":"Direct interface to <strong>DXLab</strong> and <strong>N1MM Logger+</strong>.","t050":"Azimuth map with direct mouse control (click a heading to turn the antenna).","t051":"Supports short-path and long-path operation, as well as freely configurable park positions.","t052":"DX cluster connection, CAT control, Morse keyer and voice keyer.","t053":"Automatic azimuth and elevation tracking for rotor controllers.","t054":"CAT control for transceivers and SDR applications, including continuous Doppler correction for uplink and downlink.","t055":"Automatic TLE orbital data download and graphical display of satellite tracks.","t056":"List of upcoming passes and detailed information about the current satellite.","t057":"AI-based noise reduction (Noise Reduction).","t058":"Significantly improves intelligibility of weak or noisy SSB signals.","t059":"Four filter modes for adaptation to particular propagation conditions. When the SNR is sufficient, fully noise-free reception can be set.","t060":"Multi-band equalizer to improve speech intelligibility. Presets for emulating the frequency responses of well-known studio microphones.","t061":"Compressor, limiter and noise gate to suppress fan and background noise in the shack.","t062":"Direct output via the transceiver sound card, if available.","t063":"In addition to ML mode, classic Viterbi decoding and experimental visual decoding are available.","t064":"Tolerant of irregular hand-keying, QSB (fading) and adjacent-channel interference.","t065":"Automatic adaptation to different sending speeds (WPM).","t066":"Optimized for direct operation with standard sound cards.","t067":"Supports decoding of classic Packet Radio (AX.25) and APRS beacons using the built-in sound card.","t068":"Other operating modes can be handled via the built-in AGWPE interface (Soundmodem, the original VARA modem, etc.).","t069":"Real-time display of received frames and payload in a clear monitor view.","t070":"Position data can be analyzed, with received stations displayed directly on a map (Google Earth or CesiumJS).","t071":"OFDM transmission with up to 32 carriers on HF and 90 carriers on FM, using modern error correction (pilot carriers, Reed-Solomon, LDPC and standard FEC).","t072":"Achieves data rates of up to <strong>4000 baud</strong> in a regular HF SSB channel.","t073":"Supports high-speed transmission of up to <strong>15000 baud</strong> in a 12.5 kHz FM channel.","t074":"Robust transmission of digital voice (Codec2) and data packets.","t075":"Voice transmission using Codec2 modes 700C, 1600 and 3200 (near-telephone quality).","t076":"Connection diagram and serial console (click to enlarge)","t077":"Main window with azimuth display","t078":"COM port and logger integration settings","t079":"Satellite tracking and footprint display in real time","t080":"CAT frequency control and Doppler compensation","t081":"Audio spectrum, filter slopes and AI denoiser","t082":"Equalizer, compressor and level meter","t083":"CW waterfall and ML decoder text output","t084":"Frame monitor and decoding of Packet, APRS and VARA beacons/CQ calls.","t085":"Map view of received APRS and VARA stations using CesiumJS.","t086":"Constellation diagram, spectrum and status display","t087":"Bandwidth, mode and PTT control configuration","t088":"Download Release (GitHub)","t089":"Download Setup / ZIP (GitHub)","t090":"Download Setup / ZIP (GitHub)","t091":"Download Setup / ZIP (GitHub)","t092":"Download Setup / ZIP (GitHub)","t093":"Download Setup / ZIP (GitHub)","t094":"Download Setup / ZIP (GitHub)","t095":"Download Setup / ZIP (GitHub)","t096":"Source code on GitHub","t097":"Source code on GitHub","t098":"Source code on GitHub","t099":"Source code on GitHub","t100":"Source code on GitHub","t101":"Source code on GitHub","t102":"Source code on GitHub","t103":"Source code on GitHub","t104":"↑ Back to top","t105":"↑ Back to top","t106":"↑ Back to top","t107":"↑ Back to top","t108":"↑ Back to top","t109":"↑ Back to top","t110":"↑ Back to top","t111":"↑ Back to top","t112":"vy 73 de <strong>DL4SDW</strong> / <strong>HI3/DL4SDW</strong>","t113":"All programs are available on GitHub.","t114":"Arduino rotor wiring and setup","t115":"DxRotator main window","t116":"DxRotator settings","t117":"Dx Sat Tracker world map","t118":"Dx Sat Tracker CAT control","t119":"Shortwave DSP spectrum","t120":"DX VoiceProcessor interface","t121":"MorseFTDX decoder","t122":"DXPacketTerminal monitor","t123":"DXPacketTerminal map view","t124":"SteadyWave modem main view","t125":"SteadyWave voice and data modes","t126":"Enlarged screenshot","t127":"Adaptive voice mode automatically adjusts speed and quality to current conditions.","t128":"Uses Avalonia and PortAudio for straightforward porting to Linux.","t_preamble_title":"Preamble / Disclaimer","t_preamble_1":"The programs, Arduino sketches, documentation and other content published on this website are intended solely for experimental and technical purposes within the scope of amateur radio.","t_preamble_2":"Amateur radio is, by definition, an experimental radio service. Accordingly, the software projects provided here are generally in a developmental and experimental state. The software is provided without warranty and without any assurance of particular properties. In particular, no guarantee is given as to freedom from errors, reliability, suitability for a specific purpose, or proper operation.","t_preamble_3":"Use is entirely at the user’s own risk. The author assumes no liability for direct or indirect damages, data loss, malfunctions or any other consequences arising from the use, modification or redistribution of the software provided.","t_preamble_4":"Where external libraries, frameworks or other software components are used in the projects, their licenses and copyright notices are documented in the respective source-code repository. The requirements and conditions of the respective licenses are observed and complied with to the best of our knowledge and belief. Should any discrepancies nevertheless be identified, notification would be appreciated.","t_preamble_5":"The software is made available exclusively in the form of source code. Pre-built binary files or installation packages are generally not provided. Users are responsible for compiling the source code themselves and for installing the required development tools.","t_preamble_6":"For the Arduino projects, the Arduino IDE is required in order to compile the provided sketches and transfer them to the respective Arduino platforms.","t_preamble_7":"For the projects developed in C#, the free Microsoft Visual Studio Community Edition may be used. The required .NET version is stated in the README file of the respective project. Depending on the project, .NET Framework 4.8.1 or .NET 8.0 is currently required in particular.","t_preamble_8":"By using the content provided on this website or in the linked repositories, the user acknowledges these terms."},"es":{"t000":"DL4SDW / HI3/DL4SDW – Software de radioafición","t001":"Software de radioafición y desarrollos propios","t002":"Herramientas, programas de control y aplicaciones DSP para radioaficionados. Todos los programas, excepto Arduino Rotor, están escritos en C#; Arduino Rotor está desarrollado en C/C++ para Arduino. Todos los programas son de código abierto. El código fuente está disponible directamente en GitHub.","t003":"Resumen del software","t004":"Descripción de programas y código fuente","t005":"1. Arduino Rotor","t006":"2. DxRotator","t007":"3. Dx Sat Tracker","t008":"4. Shortwave DSP","t009":"5. DX VoiceProcessor","t010":"6. MorseFTDX","t011":"7. DXPacketTerminal","t012":"8. SteadyWave","t013":"Sketch de Arduino para controlar rotores de TV económicos, incluido el control mediante una interfaz serie COM.","t014":"Programa práctico para controlar rotores de antena con integración directa con DXLab y N1MM.","t015":"Rastreador de satélites con control automático del rotor, CAT y Doppler para SDR y transceptores.","t016":"Potente filtro de audio SSB con reducción de ruido asistida por IA y otras herramientas de señal.","t017":"Procesamiento de audio en tiempo real para mejorar notablemente la modulación y la calidad de voz con auriculares económicos.","t018":"Decodificación CW fiable mediante un moderno decodificador de aprendizaje automático.","t019":"Programa de monitorización para Packet Radio, APRS y señales VARA, con decodificación y visualización en mapa.","t020":"Módem digital de voz y datos para HF (hasta 4000 baudios en un canal SSB) y FM (hasta 15000 baudios).","t021":"-> Detalles","t022":"-> Detalles","t023":"-> Detalles","t024":"-> Detalles","t025":"-> Detalles","t026":"-> Detalles","t027":"-> Detalles","t028":"-> Detalles","t029":"Plataforma: Arduino / microcontrolador","t030":"Plataforma: Windows","t031":"Plataforma: Windows","t032":"Plataforma: Windows","t033":"Plataforma: Windows","t034":"Plataforma: Windows","t035":"Plataforma: Windows","t036":"Plataforma: Windows / Linux","t037":"Este sketch convierte un Arduino económico en una interfaz fiable para rotores. Permite controlar rotores sencillos de TV o de radioaficionado directamente o desde un PC mediante un puerto USB/COM, sin necesidad de costosas unidades de control originales.","t038":"<strong>DxRotator</strong> es un programa de Windows claro para controlar rotores de antena, orientado a concursos y operación DX.","t039":"Un sistema completo de seguimiento para la operación de radioaficionado por satélite. <strong>Dx Sat Tracker</strong> calcula los pases en tiempo real y también controla todo el hardware de la estación.","t040":"<strong>Shortwave DSP</strong> procesa en el PC la señal recibida del transceptor o SDR y ayuda a extraer estaciones SSB débiles incluso con mucho ruido de fondo e interferencias QRM.","t041":"No hacen falta micrófonos de estudio caros para obtener una modulación potente. <strong>DX VoiceProcessor</strong> procesa en tiempo real el audio de auriculares económicos para optimizarlo para contactos SSB y pile-ups.","t042":"<strong>MorseFTDX</strong> utiliza un modelo entrenado de aprendizaje automático para decodificar código Morse (CW) de forma fiable incluso en condiciones difíciles de banda.","t043":"<strong>DXPacketTerminal</strong> es un versátil programa de monitorización y decodificación para comunicaciones digitales de radioaficionado en HF y VHF.","t044":"<strong>SteadyWave – DIGITAL AMATEUR RADIO TRANSMISSION SYSTEM</strong> es un potente módem digital de voz y datos para radioaficionados, diseñado para ofrecer altas velocidades de transmisión con gran robustez.","t045":"Protocolo GS-232 para una integración perfecta con el software de radio existente.","t046":"Emulación electrónica de la realimentación mecánica de posición y calibración.","t047":"Selección de dirección mediante botones, mando giratorio o puerto COM.","t048":"Pantalla LCD de 2 líneas.","t049":"Interfaz directa con <strong>DXLab</strong> y <strong>N1MM Logger+</strong>.","t050":"Mapa de azimut con control directo mediante el ratón (haz clic en el rumbo deseado para girar la antena).","t051":"Compatible con operación Short Path y Long Path, además de posiciones de estacionamiento definibles por el usuario.","t052":"Conexión a DX Cluster, control CAT, manipulador Morse y manipulador de voz.","t053":"Seguimiento automático de azimut y elevación para controladores de rotores.","t054":"Control CAT de transceptores y programas SDR, incluida la corrección Doppler continua para subida y bajada.","t055":"Descarga automática de datos orbitales TLE y representación gráfica de la trayectoria del satélite.","t056":"Lista de próximos pases e información detallada del satélite actual.","t057":"Reducción de ruido basada en IA (Noise Reduction).","t058":"Mejora significativamente la inteligibilidad de señales SSB débiles o ruidosas.","t059":"Cuatro modos de filtro para adaptarse a determinadas situaciones de propagación. Con SNR suficiente se puede ajustar una recepción completamente libre de ruido.","t060":"Ecualizador multibanda para mejorar la inteligibilidad de la voz. Presets para emular las respuestas en frecuencia de micrófonos de estudio conocidos.","t061":"Compresor, limitador y puerta de ruido para reducir el ruido de ventiladores y del entorno de la estación.","t062":"Salida directa a través de la tarjeta de sonido del transceptor, si está disponible.","t063":"Además del modo ML, incluye decodificación Viterbi clásica y decodificación visual experimental.","t064":"Tolera una manipulación manual irregular, QSB (desvanecimiento) e interferencias de canales adyacentes.","t065":"Adaptación automática a distintas velocidades de transmisión (WPM).","t066":"Optimizado para trabajar directamente con tarjetas de sonido estándar.","t067":"Admite la decodificación de Packet Radio clásico (AX.25) y balizas APRS mediante la tarjeta de sonido integrada.","t068":"Otros modos de operación pueden utilizarse mediante la interfaz AGWPE integrada (Soundmodem, el módem original de VARA, etc.).","t069":"Visualización en tiempo real de las tramas recibidas y sus datos en una vista de monitor clara.","t070":"Permite analizar datos de posición y mostrar directamente las estaciones recibidas en un mapa (Google Earth o CesiumJS).","t071":"Transmisión OFDM con hasta 32 portadoras en HF y 90 portadoras en FM, con corrección de errores moderna (portadoras piloto, Reed-Solomon, LDPC y FEC estándar).","t072":"Alcanza velocidades de transmisión de hasta <strong>4000 baudios</strong> en un canal HF SSB convencional.","t073":"Admite transmisiones de alta velocidad de hasta <strong>15000 baudios</strong> en un canal FM de 12,5 kHz.","t074":"Transmisión robusta de voz digital (Codec2) y paquetes de datos.","t075":"Transmisión de voz en los modos Codec2 700C, 1600 y 3200 (calidad cercana a la telefónica).","t076":"Esquema de conexión y consola serie (haz clic para ampliar)","t077":"Ventana principal con indicador de azimut","t078":"Configuración del puerto COM y la integración con el logger","t079":"Seguimiento en tiempo real y visualización de la huella del satélite","t080":"Control de frecuencia CAT y compensación Doppler","t081":"Espectro de audio, flancos de filtro y reducción de ruido por IA","t082":"Ecualizador, compresor e indicador de nivel","t083":"Cascada CW y salida de texto del decodificador ML","t084":"Monitor de tramas y decodificación de Packet, APRS y balizas/llamadas CQ de VARA.","t085":"Vista de mapa de las estaciones APRS y VARA recibidas mediante CesiumJS.","t086":"Diagrama de constelación, espectro e indicador de estado","t087":"Configuración del ancho de banda, modos y control PTT","t088":"Descargar versión (GitHub)","t089":"Descargar instalador / ZIP (GitHub)","t090":"Descargar instalador / ZIP (GitHub)","t091":"Descargar instalador / ZIP (GitHub)","t092":"Descargar instalador / ZIP (GitHub)","t093":"Descargar instalador / ZIP (GitHub)","t094":"Descargar instalador / ZIP (GitHub)","t095":"Descargar instalador / ZIP (GitHub)","t096":"Código fuente en GitHub","t097":"Código fuente en GitHub","t098":"Código fuente en GitHub","t099":"Código fuente en GitHub","t100":"Código fuente en GitHub","t101":"Código fuente en GitHub","t102":"Código fuente en GitHub","t103":"Código fuente en GitHub","t104":"↑ Volver arriba","t105":"↑ Volver arriba","t106":"↑ Volver arriba","t107":"↑ Volver arriba","t108":"↑ Volver arriba","t109":"↑ Volver arriba","t110":"↑ Volver arriba","t111":"↑ Volver arriba","t112":"vy 73 de <strong>DL4SDW</strong> / <strong>HI3/DL4SDW</strong>","t113":"Todos los programas están disponibles en GitHub.","t114":"Esquema y montaje del rotor Arduino","t115":"Ventana principal de DxRotator","t116":"Configuración de DxRotator","t117":"Mapa mundial de Dx Sat Tracker","t118":"Control CAT de Dx Sat Tracker","t119":"Espectro de Shortwave DSP","t120":"Interfaz de DX VoiceProcessor","t121":"Decodificador MorseFTDX","t122":"Monitor de DXPacketTerminal","t123":"Vista de mapa de DXPacketTerminal","t124":"Vista principal del módem SteadyWave","t125":"Modos de voz y datos de SteadyWave","t126":"Imagen ampliada","t127":"El modo de voz adaptativo ajusta automáticamente la velocidad y la calidad a las condiciones actuales.","t128":"Utiliza Avalonia y PortAudio para facilitar la adaptación a Linux.","t_preamble_title":"Preámbulo / Aviso de responsabilidad","t_preamble_1":"Los programas, sketches de Arduino, documentación y demás contenidos publicados en este sitio web están destinados exclusivamente a fines experimentales y técnicos en el ámbito de la radioafición.","t_preamble_2":"La radioafición es, por definición, un servicio de radiocomunicaciones experimental. En este sentido, los proyectos de software aquí proporcionados se encuentran, en principio, en estado de desarrollo y experimentación. El software se ofrece sin garantía y sin aseguramiento de propiedades determinadas. En particular, no se garantiza la ausencia de errores, la fiabilidad, la idoneidad para un fin concreto ni el correcto funcionamiento.","t_preamble_3":"El uso se realiza exclusivamente bajo la propia responsabilidad del usuario. El autor no responde de daños directos o indirectos, pérdidas de datos, fallos de funcionamiento ni de cualesquiera otras consecuencias derivadas del uso, modificación o redistribución del software proporcionado.","t_preamble_4":"En la medida en que en los proyectos se utilicen bibliotecas, frameworks u otros componentes de software externos, sus licencias y avisos de derechos de autor se documentan en el repositorio de código fuente correspondiente. Los requisitos y condiciones de las respectivas licencias se observan y respetan de buena fe y según el leal saber y entender. Si no obstante se detectaran discrepancias, se ruega la correspondiente comunicación.","t_preamble_5":"El software se pone a disposición exclusivamente en forma de código fuente. Por regla general no se proporcionan archivos binarios precompilados ni paquetes de instalación. Los usuarios son responsables de compilar el código fuente y de instalar las herramientas de desarrollo necesarias.","t_preamble_6":"Para los proyectos de Arduino se requiere el Arduino IDE a fin de compilar los sketches proporcionados y transferirlos a las respectivas plataformas Arduino.","t_preamble_7":"Para los proyectos desarrollados en C# puede utilizarse la edición Community de Microsoft Visual Studio, disponible de forma gratuita. La versión de .NET requerida se indica en el archivo README del proyecto correspondiente. Según el proyecto, se necesitan en particular .NET Framework 4.8.1 o .NET 8.0.","t_preamble_8":"Al utilizar los contenidos proporcionados en este sitio web o en los repositorios enlazados, el usuario acepta estas condiciones."}};
+        const originalGerman = {};
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            originalGerman[el.dataset.i18n] = el.innerHTML;
+        });
+
+        function setLanguage(language) {
+            const dictionary = translations[language] || {};
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                el.innerHTML = language === 'de'
+                    ? originalGerman[key]
+                    : (dictionary[key] ?? originalGerman[key]);
+            });
+            document.documentElement.lang = language;
+            document.getElementById('language-select').value = language;
+            try { localStorage.setItem('preferred-language', language); } catch (e) {}
+        }
+
+        document.getElementById('language-select').addEventListener('change', event => {
+            setLanguage(event.target.value);
+        });
+
+        let preferredLanguage = 'de';
+        try {
+            const saved = localStorage.getItem('preferred-language');
+            if (['en', 'de', 'es'].includes(saved)) preferredLanguage = saved;
+        } catch (e) {}
+        setLanguage(preferredLanguage);
+</script></body>
+</html>
